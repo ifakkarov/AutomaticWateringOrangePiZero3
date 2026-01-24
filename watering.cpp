@@ -1,33 +1,34 @@
 #include <iostream>
 #include <wiringPi.h>
-#include <unistd.h>  // Для sleep()
-// Выбор пина (режим WiringOP)
-const int OUT_PIN = 7;  // WiringOP №7 > PA14 (пин 12 на разъёме)
-const int intervalSeconds = 5;    // Интервал переключения (сек)
-const int totalDuration = 60;   // Общая длительность (сек)
+#include <unistd.h>  // Р”Р»СЏ sleep()
+
+// Р’С‹Р±РѕСЂ РїРёРЅР° (СЂРµР¶РёРј WiringOP)
+const int OUT_PIN = 7;  // WiringOP в„–7 в†’ PA14 (РїРёРЅ 12 РЅР° СЂР°Р·СЉС‘РјРµ)
+const int intervalSeconds = 5;    // РРЅС‚РµСЂРІР°Р» РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ (СЃРµРє)
+const int totalDuration = 60;   // РћР±С‰Р°СЏ РґР»РёС‚РµР»СЊРЅРѕСЃС‚СЊ (СЃРµРє)
 void setupGPIO() {
-    // Инициализация (режим WiringOP)
+    // РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ (СЂРµР¶РёРј WiringOP)
     if (wiringPiSetup() == -1) {
-        std::cerr << "Ошибка инициализации WiringOP.\n";
+        std::cerr << "РћС€РёР±РєР° РёРЅРёС†РёР°Р»РёР·Р°С†РёРё WiringOP.\n";
         exit(EXIT_FAILURE);
     }
-    // Настройка пина как выход
+    // РќР°СЃС‚СЂРѕР№РєР° РїРёРЅР° РєР°Рє РІС‹С…РѕРґ
     pinMode(OUT_PIN, OUTPUT);
-    // Дополнительно: установить начальное состояние
+    // Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅРѕ: СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РЅР°С‡Р°Р»СЊРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
     digitalWrite(OUT_PIN, LOW);
 }
 void toggleOutput(int cycles) {
     for (int i = 0; i < cycles; ++i) {
-        std::cout << "Включаю GPIO (цикл " << i + 1 << ")...\n";
+        std::cout << "Р’РєР»СЋС‡Р°СЋ GPIO (С†РёРєР» " << i + 1 << ")...\n";
         if (digitalWrite(OUT_PIN, HIGH) == -1) {
-            std::cerr << "Ошибка записи в пин! << std::endl;
+            std::cerr << "РћС€РёР±РєР° Р·Р°РїРёСЃРё РІ РїРёРЅ! << std::endl;
             return;
         }
         sleep(intervalSeconds);
 
-        std::cout << "Выключаю GPIO (цикл " << i + 1 << ")...\n";
+        std::cout << "Р’С‹РєР»СЋС‡Р°СЋ GPIO (С†РёРєР» " << i + 1 << ")...\n";
         if (digitalWrite(OUT_PIN, LOW) == -1) {
-            std::cerr << "Ошибка записи в пин!" << std::endl;
+            std::cerr << "РћС€РёР±РєР° Р·Р°РїРёСЃРё РІ РїРёРЅ!" << std::endl;
             return;
         }
         sleep(intervalSeconds);
@@ -36,18 +37,12 @@ void toggleOutput(int cycles) {
 int main() {
     try {
         setupGPIO();
-        // Количество полных циклов (включение + выключение)
+        // РљРѕР»РёС‡РµСЃС‚РІРѕ РїРѕР»РЅС‹С… С†РёРєР»РѕРІ (РІРєР»СЋС‡РµРЅРёРµ + РІС‹РєР»СЋС‡РµРЅРёРµ)
         int numCycles = totalDuration / (intervalSeconds * 2);
-        std::cout << "Старт цикла (всего циклов: " << numCycles << ")\n";
+        std::cout << "РЎС‚Р°СЂС‚ С†РёРєР»Р° (РІСЃРµРіРѕ С†РёРєР»РѕРІ: " << numCycles << ")\n";
         toggleOutput(numCycles);
-        std::cout << "Завершено.\n";
-        // Явно отключаем выход перед завершением
+        std::cout << "Р—Р°РІРµСЂС€РµРЅРѕ.\n";
+        // РЇРІРЅРѕ РѕС‚РєР»СЋС‡Р°РµРј РІС‹С…РѕРґ РїРµСЂРµРґ Р·Р°РІРµСЂС€РµРЅРёРµРј
         digitalWrite(OUT_PIN, LOW);
-        std::cout << "GPIO отключён. Завершение.\n";
+        std::cout << "GPIO РѕС‚РєР»СЋС‡С‘РЅ. Р—Р°РІРµСЂС€РµРЅРёРµ.\n";
     }
-    catch (const std::exception& e) {
-        std::cerr << "Ошибка: " << e.what() << "\n";
-        digitalWrite(OUT_PIN, LOW);  // Гарантированное отключение
-    }
-    return 0;
-}
